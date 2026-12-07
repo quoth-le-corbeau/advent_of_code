@@ -8,29 +8,27 @@ def _parse_input(file_path: Path) -> list[str]:
 
 
 def _find_min_cycle_length(instruction: str) -> int:
-    max_pattern_length = len(instruction)
-    for pattern_length in range(1, max_pattern_length):
+    for pattern_length in range(1, len(instruction)):
         print(f"Checking pattern length: {pattern_length}")
-        total_offsets = max_pattern_length // pattern_length
-        print(f"Total offsets: {total_offsets}")
-        # will be mod pattern_length
-        check = True
-        for idx in range(pattern_length):
-            for offset in range(total_offsets):
-                if (
-                    instruction[(idx + (offset * pattern_length)) % pattern_length]
-                    == "?"
-                ):
-                    continue
-                if (
-                    instruction[(idx + offset) % pattern_length]
-                    != instruction[(idx + (offset * pattern_length)) % pattern_length]
-                ):
-                    check = False
-                    break
-            if check:
-                return pattern_length
-    raise ValueError("Invalid instruction")
+        if _check_pattern(pattern_length, instruction):
+            return pattern_length
+    return len(instruction)
+
+
+def _check_pattern(l: int, instruction: str) -> bool:
+    offsets = len(instruction) // l
+    check = False
+    for o in range(offsets):
+        if instruction[o] == "?":
+            continue
+        current = instruction[o]
+        next_ = instruction[o + l]
+        if current == next_:
+            check = True
+        else:
+            check = False
+            break
+    return check
 
 
 @timer
